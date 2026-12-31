@@ -5,6 +5,10 @@
 %define _source_payload w9.gzdio
 %define _build_id_links none
 %define __os_install_post %{nil}
+# rpm >= 6 stamps rpmlib(LargeFiles), which Sailfish's rpm 4.x cannot provide
+# and the phone then refuses the package with a generic install error.
+# Building in format-4 mode keeps the classic rpmlib deps the device accepts.
+%define _rpmformat 4
 
 Name:       harbour-spaceinvaders-c64
 Summary:    Retro C64-style Space Invaders
