@@ -8,6 +8,10 @@ The invader formation marches side to side and drops at the edges, accelerating
 as you destroy invaders. Four bunkers erode in chunks under fire, a UFO crosses
 the top for a bonus, and each cleared wave starts lower and marches faster.
 
+| C64 blue | Green phosphor |
+| --- | --- |
+| ![C64 blue gameplay](docs/c64-blue.png) | ![Green phosphor gameplay](docs/green-phosphor.png) |
+
 ## Controls
 
 | Input | Does |
