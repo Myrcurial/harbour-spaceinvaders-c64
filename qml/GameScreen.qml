@@ -237,7 +237,7 @@ Rectangle {
         var event = Logic.step(state, dt)
         ufoSeen = !!state.ufo
         if (state.bunkerEroded) bunkerRevision++
-        if (event === "wave") formationRevision++
+        if (event === "kill" || event === "wave") formationRevision++
         if (state.ufo && !hadUfo) say("ufo")
         var saveNow = event === "kill" || event === "life" || event === "over"
                 || event === "wave" || event === "ufo"
@@ -450,39 +450,43 @@ Rectangle {
     Rectangle {
         id: court
         x: 32; y: 100; width: 416; height: 436
-        color: screen.look.paper
+        color: screen.phosphor ? screen.look.paper : "#000000"
         border.color: screen.look.dim
         border.width: 2
         clip: true
 
         Repeater {
-            model: { screen.formationRevision; return screen.state.invaders.slice(0) }
+            model: { screen.formationRevision; return screen.state.invaders.filter(function (inv) { return inv.alive }) }
             delegate: Invader {
                 x: { screen.revision; return Logic.invaderX(screen.state, modelData) }
                 y: { screen.revision; return Logic.invaderY(screen.state, modelData) }
-                visible: { screen.revision; return modelData.alive }
                 phase: { screen.revision; return screen.state.marchPhase }
                 tint: screen.phosphor ? screen.look.ink : Logic.ROW_COLORS[modelData.row]
-                eye: screen.look.paper
+                eye: screen.phosphor ? screen.look.paper : "#000000"
             }
         }
 
-        Repeater {
-            model: screen.state.bunkers
-            delegate: Item {
-                x: modelData.x
-                y: modelData.y
-                width: Logic.BUNKER_W
-                height: Logic.BUNKER_H
-                Repeater {
-                    model: { screen.bunkerRevision; return modelData.cells.slice(0) }
-                    delegate: Rectangle {
-                        x: (index % Logic.BUNKER_COLS) * Logic.BUNKER_CELL
-                        y: Math.floor(index / Logic.BUNKER_COLS) * Logic.BUNKER_CELL
-                        width: Logic.BUNKER_CELL
-                        height: Logic.BUNKER_CELL
-                        visible: { screen.revision; return modelData }
-                        color: screen.phosphor ? screen.look.ink : "#00cc55"
+        Canvas {
+            width: parent.width
+            height: parent.height
+            property int repaint: screen.revision
+            onRepaintChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.fillStyle = screen.phosphor ? screen.look.ink : "#00cc55"
+                var bunkers = screen.state.bunkers
+                for (var b = 0; b < bunkers.length; b++) {
+                    var bunker = bunkers[b]
+                    var cells = bunker.cells
+                    for (var r = 0; r < Logic.BUNKER_ROWS; r++) {
+                        for (var c = 0; c < Logic.BUNKER_COLS; c++) {
+                            if (cells[r * Logic.BUNKER_COLS + c]) {
+                                ctx.fillRect(bunker.x + c * Logic.BUNKER_CELL,
+                                             bunker.y + r * Logic.BUNKER_CELL,
+                                             Logic.BUNKER_CELL, Logic.BUNKER_CELL)
+                            }
+                        }
                     }
                 }
             }
@@ -622,8 +626,8 @@ Rectangle {
                         y: 12 + Math.floor(index / 8) * 30
                         phase: screen.attractStep % 2
                         tint: screen.phosphor ? screen.look.ink
-                              : ["#eeee77", "#ff7777", "#00cc55"][(screen.attractStep + index) % 3]
-                        eye: screen.look.paper
+                              : ["#ff55ff", "#55ffff", "#ff55ff"][(screen.attractStep + index) % 3]
+                        eye: screen.phosphor ? screen.look.paper : "#000000"
                     }
                 }
                 Rectangle {
