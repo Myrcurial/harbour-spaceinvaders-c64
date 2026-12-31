@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=C64 Space Invaders
+Comment=Retro Space Invaders played with the keypad
+Icon=harbour-spaceinvaders-c64
+Exec=sailfish-qml harbour-spaceinvaders-c64
+X-Nemo-Application-Type=silica-qt5
+X-CallRack-Version=1.0.3-1
+
+[X-Sailjail]
+OrganizationName=com.github.myrcurial
+ApplicationName=harbour-spaceinvaders-c64
+Permissions=Audio
