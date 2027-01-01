@@ -34,9 +34,40 @@ device.
 This game is keypad-first; it does not use the accelerometer or request the
 Camera permission.
 
+## Gamepad and screen keep-alive
+
+The game also supports Bluetooth/USB gamepads and keeps the screen on while a
+game is in progress. Its launcher reads controllers directly from
+`/dev/input/event*` (evdev), because Qt on Sailfish does not turn gamepad
+buttons into key events. Controllers that connect or reconnect while the game
+is open are picked up within about two seconds. Detected controllers and button
+presses are logged to stderr. Gamepad input is ignored while the app is in the
+background.
+
+| Gamepad | Does |
+| --- | --- |
+| Hold D-pad left/right | Slide the cannon while held, like holding 7/9 |
+| A | OK: fire, start when ready, confirm a high-score initial |
+| Start | Start when ready; during play, pause/resume (opens the high-score table, like 4) |
+| Select or X | Pause/resume (like 4) |
+| Y | Sound on or off (like #) |
+| B | Back: close the high-score table, pause during play, leave game over, quit from the title/attract screens |
+| D-pad left/right on initials | Change the selected letter |
+
+All keypad controls work alongside the gamepad.
+
+The screen stays on only while a game is in progress and the app is in the
+foreground (`Nemo.KeepAlive 1.2` `DisplayBlanking`). The title/attract screens,
+ready, the high-score table (pause), initials entry, game over and the
+background let the normal timeout run. If the screen has dimmed, a gamepad
+press asks the display to turn back on.
+
+The launcher is compiled, so the package is `aarch64` and requires
+`libkeepalive >= 1.8`.
+
 ## Install on the phone
 
-Download the `.noarch.rpm` from
+Download the `.aarch64.rpm` from
 [Releases](https://github.com/Myrcurial/harbour-spaceinvaders-c64/releases).
 
 1. In Settings, allow untrusted software.
@@ -44,7 +75,9 @@ Download the `.noarch.rpm` from
 
 ## Develop
 
-- `./build.sh` builds the RPM into `dist/` (needs `rpmbuild`)
+- `./build.sh` cross-builds the aarch64 launcher and RPM into `dist/` (needs
+  `rpmbuild`, `aarch64-linux-gnu-g++`, `qemu-aarch64` and a Sailfish sysroot).
+  Set `SYSROOT` to the sysroot location (default `/workspace/sfos-sdk-sysroot`)
 - `./tests/run.sh` checks the Space Invaders logic, keys, and QML rendering
 - `python3 tools/make-assets.py` regenerates the sound effects and icons
 - Qt 5.6 compatibility is required on the phone
