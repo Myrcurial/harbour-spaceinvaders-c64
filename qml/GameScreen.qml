@@ -170,20 +170,6 @@ Rectangle {
         }
     }
 
-    function addLifeKey() {
-        var result = Logic.addLife(state)
-        if (result === "continue") {
-            notice = "GAME CONTINUES"
-            if (arcadeMode === "over") arcadeMode = "playing"
-        } else {
-            notice = "EXTRA LIFE"
-        }
-        noticeTimer.restart()
-        say("coin")
-        confirmNew = false
-        refresh(true)
-    }
-
     function startKeyboardMove(direction) {
         if (direction < 0) leftHeld = true
         else rightHeld = true
@@ -331,11 +317,6 @@ Rectangle {
             event.accepted = true
             arcadeMode = returnMode
             pauseAttract = false
-            return
-        }
-        if (key === Qt.Key_5) {
-            event.accepted = true
-            if (!event.isAutoRepeat) addLifeKey()
             return
         }
         if (arcadeMode === "over") {

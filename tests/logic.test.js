@@ -2,7 +2,7 @@ const assert = require("assert")
 const fs = require("fs")
 const path = require("path")
 const source = fs.readFileSync(path.join(__dirname, "../qml/js/logic.js"), "utf8").replace(".pragma library", "")
-const L = new Function(source + "; return { createGame, resetGame, movePlayer, fire, step, addLife, restore, marchInterval, formationBounds, lowestInvaderBottom, invaderX, invaderY, ROW_SCORES, TOTAL_INVADERS, WIDTH, HEIGHT, PLAYER_Y, PLAYER_W, BUNKER_Y, BUNKER_COLS, BUNKER_ROWS, FORMATION_X, FORMATION_Y, STEP_X, DROP_Y, EDGE }")()
+const L = new Function(source + "; return { createGame, resetGame, movePlayer, fire, step, restore, marchInterval, formationBounds, lowestInvaderBottom, invaderX, invaderY, ROW_SCORES, TOTAL_INVADERS, WIDTH, HEIGHT, PLAYER_Y, PLAYER_W, BUNKER_Y, BUNKER_COLS, BUNKER_ROWS, FORMATION_X, FORMATION_Y, STEP_X, DROP_Y, EDGE }")()
 
 // --- fresh game shape ---
 let game = L.createGame()
@@ -154,20 +154,6 @@ assert.strictEqual(game.wave, 2)
 assert.strictEqual(game.invaders.filter(inv => inv.alive).length, L.TOTAL_INVADERS)
 assert.ok(game.formationY > L.FORMATION_Y, "later waves start lower")
 assert.strictEqual(game.score, 500)
-
-// --- addLife: +1 mid-game, continue after game over ---
-game = L.createGame()
-game.score = 120
-assert.strictEqual(L.addLife(game), "life")
-assert.strictEqual(game.lives, 4)
-assert.strictEqual(game.score, 120)
-game.over = true
-game.overReason = "invasion"
-game.wave = 1
-assert.strictEqual(L.addLife(game), "continue")
-assert.strictEqual(game.lives, 3)
-assert.strictEqual(game.over, false)
-assert.strictEqual(game.invaders.filter(inv => inv.alive).length, L.TOTAL_INVADERS)
 
 // --- restore round trip ---
 game = L.createGame()

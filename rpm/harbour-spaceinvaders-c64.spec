@@ -12,7 +12,7 @@
 
 Name:       harbour-spaceinvaders-c64
 Summary:    Retro C64-style Space Invaders
-Version:    1.0.3
+Version:    1.0.4
 Release:    1
 License:    MIT and OFL-1.1
 URL:        https://github.com/Myrcurial/harbour-spaceinvaders-c64
