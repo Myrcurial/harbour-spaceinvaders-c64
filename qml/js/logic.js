@@ -401,23 +401,6 @@ function step(game, dt) {
     return event
 }
 
-function addLife(game) {
-    if (!game) return "life"
-    if (game.over || game.lives <= 0) {
-        var wasInvasion = game.overReason === "invasion"
-        game.lives = 3
-        game.over = false
-        game.overReason = ""
-        game.shot = null
-        game.bombs = []
-        game.ufo = null
-        if (game.wave > 1 || wasInvasion) resetFormation(game)
-        return "continue"
-    }
-    game.lives = Math.min(9, game.lives + 1)
-    return "life"
-}
-
 function restore(text) {
     var game = createGame()
     if (!text) return game
