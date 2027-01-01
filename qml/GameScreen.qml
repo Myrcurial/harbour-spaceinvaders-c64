@@ -284,7 +284,8 @@ Rectangle {
         onTriggered: screen.attractStep++
     }
 
-    Keys.onPressed: {
+    // Shared by the keypad (Keys.onPressed) and the gamepad bridge in GamePage.
+    function handleKeyPressed(event) {
         var key = event.key
         if (key === Qt.Key_4) {
             event.accepted = true
@@ -367,7 +368,7 @@ Rectangle {
         }
     }
 
-    Keys.onReleased: {
+    function handleKeyReleased(event) {
         if (event.key === Qt.Key_Left || event.key === Qt.Key_7) {
             event.accepted = true
             endKeyboardMove(-1)
@@ -375,6 +376,46 @@ Rectangle {
             event.accepted = true
             endKeyboardMove(1)
         }
+    }
+
+    Keys.onPressed: handleKeyPressed(event)
+    Keys.onReleased: handleKeyReleased(event)
+
+    // Bluetooth/USB gamepad input, delivered by the launcher as the Qt key
+    // the Gamepad reader maps each button to. Everything is routed
+    // through the same handlers as the keypad, so held D-pad movement,
+    // press/release and every arcade mode behave exactly as on the keypad.
+    //   D-pad left/right  Key_Left/Key_Right  slide the cannon while held
+    //   A                 Key_Return          OK: fire / start / confirm
+    //   Start             Key_Launch0         start when ready, otherwise 4
+    //                                         (high-score table = pause)
+    //   Select, X         Key_P               4: pause / resume
+    //   Y                 Key_NumberSign      #: sound on/off
+    //   B                 Key_Back            back: close table, pause, or quit
+    function gamepadKey(key, pressed) {
+        if (key === Qt.Key_Launch0) {
+            key = (arcadeMode === "playing" || arcadeMode === "highscores")
+                    ? Qt.Key_4 : Qt.Key_Return
+        } else if (key === Qt.Key_P) {
+            key = Qt.Key_4
+        } else if (key === Qt.Key_Back) {
+            if (!pressed) return
+            if (arcadeMode === "highscores" || arcadeMode === "playing") {
+                key = Qt.Key_4
+            } else if (arcadeMode === "initials") {
+                return
+            } else if (arcadeMode === "over") {
+                key = Qt.Key_Return
+            } else {
+                Qt.quit()
+                return
+            }
+        } else if (key === Qt.Key_Up || key === Qt.Key_Down) {
+            return
+        }
+        var event = { key: key, isAutoRepeat: false, accepted: false }
+        if (pressed) handleKeyPressed(event)
+        else handleKeyReleased(event)
     }
 
     Rectangle {

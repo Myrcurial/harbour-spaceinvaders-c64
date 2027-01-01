@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=C64 Space Invaders
-Comment=Retro Space Invaders played with the keypad
+Comment=Retro Space Invaders played with the keypad or a gamepad
 Icon=harbour-spaceinvaders-c64
-Exec=sailfish-qml harbour-spaceinvaders-c64
+Exec=harbour-spaceinvaders-c64
 X-Nemo-Application-Type=silica-qt5
 X-CallRack-Version=1.0.4-1
 
